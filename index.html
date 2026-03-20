@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIP-Бот — Руководство администратора</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --surface2:  #1c2230;
+    --border:    #30363d;
+    --accent:    #58a6ff;
+    --accent2:   #3fb950;
+    --accent3:   #f78166;
+    --gold:      #e3b341;
+    --purple:    #bc8cff;
+    --text:      #e6edf3;
+    --muted:     #8b949e;
+    --code-bg:   #0d1117;
+    --radius:    10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── Hero ───────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #161b40 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 32px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(88,166,255,.15), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(188,140,255,.08), transparent);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(88,166,255,.12);
+    border: 1px solid rgba(88,166,255,.3);
+    color: var(--accent);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e6edf3 30%, #58a6ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .hero-meta a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .hero-meta a:hover { text-decoration: underline; }
+  .dot { color: var(--border); }
+
+  /* ── Layout ─────────────────────────────────── */
+  .layout {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    gap: 40px;
+    align-items: flex-start;
+  }
+
+  /* ── Sidebar ─────────────────────────────────── */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+  }
+  .sidebar-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 12px;
+    margin-bottom: 8px;
+  }
+  .sidebar nav a {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    border-left: 2px solid transparent;
+    transition: all .15s;
+    line-height: 1.4;
+  }
+  .sidebar nav a:hover {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+  .sidebar nav a.active {
+    color: var(--accent);
+    background: rgba(88,166,255,.08);
+    border-color: var(--accent);
+  }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* ── Contact card in sidebar ─────────────────── */
+  .sidebar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 24px;
+    font-size: 13px;
+  }
+  .sidebar-card strong { display: block; margin-bottom: 6px; color: var(--text); }
+  .sidebar-card a {
+    color: var(--accent);
+    text-decoration: none;
+    display: block;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .sidebar-card a:hover { text-decoration: underline; }
+
+  /* ── Content ─────────────────────────────────── */
+  .content { flex: 1; min-width: 0; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: rgba(88,166,255,.12);
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .section-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .section-body { padding: 24px 28px; }
+
+  h3 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 28px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3:first-child { margin-top: 0; }
+
+  p { margin-bottom: 12px; color: #c9d1d9; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── Steps ───────────────────────────────────── */
+  .steps { counter-reset: step; margin: 16px 0; }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(88,166,255,.15);
+    border: 1px solid rgba(88,166,255,.3);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-num::before { content: counter(step); }
+  .step-body { flex: 1; }
+  .step-body strong { color: var(--text); font-weight: 600; }
+
+  /* ── Button pills ────────────────────────────── */
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* ── Code / command ──────────────────────────── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    color: #79c0ff;
+  }
+
+  /* ── Info boxes ──────────────────────────────── */
+  .info-box {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue  { background: rgba(88,166,255,.07);  border-color: var(--accent);  }
+  .info-box.green { background: rgba(63,185,80,.07);   border-color: var(--accent2); }
+  .info-box.gold  { background: rgba(227,179,65,.07);  border-color: var(--gold);    }
+  .info-box.red   { background: rgba(247,129,102,.08); border-color: var(--accent3); }
+  .info-box.purple{ background: rgba(188,140,255,.08); border-color: var(--purple);  }
+  .info-box-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+    font-size: 13px;
+    letter-spacing: .02em;
+  }
+  .info-box.blue   .info-box-title { color: var(--accent);  }
+  .info-box.green  .info-box-title { color: var(--accent2); }
+  .info-box.gold   .info-box-title { color: var(--gold);    }
+  .info-box.red    .info-box-title { color: var(--accent3); }
+  .info-box.purple .info-box-title { color: var(--purple);  }
+
+  /* ── Table ───────────────────────────────────── */
+  .tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  .tbl th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .tbl td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #c9d1d9;
+    vertical-align: top;
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* ── Badge ───────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .badge-green  { background: rgba(63,185,80,.2);   color: #3fb950; }
+  .badge-red    { background: rgba(247,129,102,.2); color: #f78166; }
+  .badge-blue   { background: rgba(88,166,255,.2);  color: #58a6ff; }
+  .badge-yellow { background: rgba(227,179,65,.2);  color: #e3b341; }
+  .badge-purple { background: rgba(188,140,255,.2); color: #bc8cff; }
+
+  /* ── Panel layout ────────────────────────────── */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  @media (max-width: 640px) { .panel-grid { grid-template-columns: 1fr; } }
+
+  .panel-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .panel-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .panel-card li { padding: 2px 0; }
+  .panel-card li::before { content: '→ '; color: var(--accent); font-weight: 700; }
+
+  /* ── NEW badge ───────────────────────────────── */
+  .new-badge {
+    display: inline-block;
+    background: rgba(63,185,80,.2);
+    color: #3fb950;
+    border: 1px solid rgba(63,185,80,.3);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  /* ── Footer ──────────────────────────────────── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ── Responsive ──────────────────────────────── */
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .layout { padding: 24px 16px; }
+    .section-body, .section-header { padding: 18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">📡 Telegram Bot • v7.0</div>
+  <h1>SIP-Бот<br>Руководство администратора</h1>
+  <p>Полное руководство по управлению телефонией, SIP-аккаунтами и командой через Telegram</p>
+  <div class="hero-meta">
+    <span>Версия 7.0</span>
+    <span class="dot">•</span>
+    <span>Актуально: 2026</span>
+    <span class="dot">•</span>
+    <a href="https://t.me/bruno_santia">@bruno_santia</a>
+    <span class="dot">•</span>
+    <a href="https://t.me/santiago_IT">santiago_IT</a>
+  </div>
+</div>
+
+<!-- ══ LAYOUT ═════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar">
+    <div class="sidebar-title">Содержание</div>
+    <nav>
+      <a href="#s1">1. Введение</a>
+      <a href="#s2">2. Панель администратора</a>
+      <a href="#s3">3. Поставщики и SIP</a>
+      <a href="#s4">4. Мультисип</a>
+      <a href="#s5">5. Работа с проблемами</a>
+      <a href="#s6">6. АвтоФикс и Чиним</a>
+      <a href="#s7">7. Позывные</a>
+      <a href="#s8">8. Статистика</a>
+      <a href="#s9">9. Оценки связи</a>
+      <a href="#s10">10. Взаимодействие с командой</a>
+      <a href="#s11">11. Google Sheets</a>
+      <a href="#s12">12. Безопасность</a>
+      <a href="#s13">13. Шпаргалка</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-card">
+      <strong>Нужен доступ или помощь?</strong>
+      <span style="color:var(--muted); font-size:12px;">Обращайтесь к разработчику:</span>
+      <a href="https://t.me/bruno_santia">→ @bruno_santia</a>
+      <a href="https://t.me/santiago_IT" style="color:var(--purple)">→ Канал santiago_IT</a>
+    </div>
+  </div>
+
+  <!-- ── Content ── -->
+  <div class="content">
+
+    <!-- ═══ 1. ВВЕДЕНИЕ ═══ -->
+    <div class="section" id="s1">
+      <div class="section-header">
+        <div class="section-icon">👑</div>
+        <div>
+          <span class="section-num">Раздел 01</span>
+          <h2>Введение</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>SIP-Бот — корпоративный Telegram-бот для управления телефонией. Он позволяет администраторам распределять SIP-аккаунты между работниками, принимать заявки о проблемах и отслеживать статистику — всё в одном месте, без таблиц и переписки вручную.</p>
+
+        <h3>Вход в панель администратора</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body"><strong>По Telegram ID</strong> — если ваш ID внесён в ADMIN_IDS, панель открывается автоматически при <code>/start</code>.</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body"><strong>Скрытая команда</strong> — по умолчанию <code>/mars</code> (можно сменить в разделе Безопасность). Команду знаете только вы.</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body"><strong>Переключение назад</strong> — команда <code>/22</code>. Панель удаляется, бот переходит в юзер-режим.</div></div>
+        </div>
+
+        <div class="info-box blue">
+          <div class="info-box-title">💡 Два режима</div>
+          Бот работает в двух режимах: <strong>администраторском</strong> (полный доступ) и <strong>пользовательском</strong> (только кнопка «Сообщить о проблеме» + ваши кастомные кнопки).
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 2. ПАНЕЛЬ ═══ -->
+    <div class="section" id="s2">
+      <div class="section-header">
+        <div class="section-icon">🗂</div>
+        <div>
+          <span class="section-num">Раздел 02</span>
+          <h2>Структура панели администратора</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Панель разбита на <strong>2 экрана</strong> для удобства. Переключение стрелкой <span class="btn-pill">▶️ Другое →</span>.</p>
+
+        <h3>Экран 1 — Основные действия</h3>
+        <div class="panel-grid">
+          <div class="panel-card">
+            <div class="panel-card-title">📲 SIP-операции</div>
+            <ul>
+              <li>Получить SIP (выдать работнику)</li>
+              <li>Добавить SIP</li>
+              <li>Массовое добавление SIP</li>
+              <li>Открытые проблемы</li>
+              <li>Поставщики</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">🔧 Блок SIP</div>
+            <ul>
+              <li>Освободить SIP</li>
+              <li>Найти SIP по номеру</li>
+              <li>Изменить SIP</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Экран 2 — Другое</h3>
+        <div class="panel-grid">
+          <div class="panel-card">
+            <div class="panel-card-title">📊 Статистика</div>
+            <ul>
+              <li>Статистика Холодки</li>
+              <li>Статистика АйТи</li>
+              <li>Архив проблем</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">📣 Взаимодействие с командой</div>
+            <ul>
+              <li>Кнопки (кастомные)</li>
+              <li>Рассылка</li>
+              <li>Опросы</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">🗄 Таблицы</div>
+            <ul>
+              <li>Выгрузить SIP в Excel</li>
+              <li>Синхронизация с Google Sheets</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">🔒 Безопасность</div>
+            <ul>
+              <li>Сменить команду входа</li>
+              <li>Сброс сессий</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">🪖 Позывные</div>
+            <ul>
+              <li>Задать позывной</li>
+              <li>Изменить позывной</li>
+            </ul>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">🔧 Решение проблем</div>
+            <ul>
+              <li>АвтоФикс (5 режимов)</li>
+              <li>Кнопка «Чиним»</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 3. ПОСТАВЩИКИ И SIP ═══ -->
+    <div class="section" id="s3">
+      <div class="section-header">
+        <div class="section-icon">🏢</div>
+        <div>
+          <span class="section-num">Раздел 03</span>
+          <h2>Поставщики и SIP-аккаунты</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <h3>Поставщик</h3>
+        <p>Поставщик — это телефонный провайдер (Signal, МТС, Билайн и др.). SIP-аккаунты всегда привязаны к поставщику. Добавить поставщика: <span class="btn-pill">🏢 Поставщики</span> → <span class="btn-pill">➕ Добавить поставщика</span>.</p>
+
+        <h3>Добавить SIP вручную</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажмите <span class="btn-pill">➕ Добавить SIP</span></div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Выберите поставщика</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Введите номер SIP (например: <code>2026</code>)</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Введите SIP-сервер (например: <code>78.40.198.41:19190</code>)</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Введите пароль SIP</div></div>
+        </div>
+
+        <h3>📦 Массовое добавление SIP <span class="new-badge">NEW</span></h3>
+        <p>Умный парсер распознаёт SIP-данные в <strong>любом формате</strong> — как бы вам их ни прислали.</p>
+        <table class="tbl">
+          <tr><th>Формат</th><th>Пример</th></tr>
+          <tr><td>sip = пароль</td><td><code>sip101 = s7pH7l10g8vcmts278vW</code></td></tr>
+          <tr><td>sip: пароль (многострочный)</td><td><code>sip1225 =</code><br><code>pli4Ogjnt8Vd6xdwYA5a</code></td></tr>
+          <tr><td>номер - пароль</td><td><code>2026 - G3H9I4</code></td></tr>
+          <tr><td>триплет (номер / пароль / сервер)</td><td><code>123218</code><br><code>Edem88!</code><br><code>51.91.36.2:6060</code></td></tr>
+          <tr><td>диапазон</td><td><code>10123227-10123232</code> + один пароль</td></tr>
+          <tr><td>номер пробел пароль</td><td><code>2004 6683498423fca0...</code></td></tr>
+        </table>
+        <p>Бот покажет что распознал перед добавлением — вы подтверждаете. Дубли по номеру пропускаются автоматически.</p>
+
+        <h3>Управление SIP</h3>
+        <table class="tbl">
+          <tr><th>Действие</th><th>Кнопка</th><th>Описание</th></tr>
+          <tr><td>Выдать работнику</td><td><span class="btn-pill">📲 Получить SIP</span></td><td>Выберите поставщика → введите имя работника → бот выдаёт первый свободный SIP</td></tr>
+          <tr><td>Освободить</td><td><span class="btn-pill">🔓 Освободить SIP</span></td><td>Выберите поставщика → выберите занятый SIP → статус снимается</td></tr>
+          <tr><td>Найти</td><td><span class="btn-pill">🔍 Найти SIP</span></td><td>Введите номер SIP — бот покажет карточку</td></tr>
+          <tr><td>Изменить</td><td><span class="btn-pill">✏️ Изменить SIP</span></td><td>Редактировать номер, сервер, пароль или статус</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ 4. МУЛЬТИСИП ═══ -->
+    <div class="section" id="s4">
+      <div class="section-header">
+        <div class="section-icon">🔀</div>
+        <div>
+          <span class="section-num">Раздел 04</span>
+          <h2>Мультисип <span class="new-badge">NEW</span></h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Мультисип — режим при котором <strong>один SIP-аккаунт используется несколькими работниками одновременно</strong>. Бот отслеживает кто именно его использует, но не блокирует для других.</p>
+
+        <div class="info-box purple">
+          <div class="info-box-title">🔀 Когда это нужно</div>
+          Например, у вас есть поставщик с одним общим номером для всего колл-центра. Мультисип позволяет выдать этот номер всем и видеть список пользователей.
+        </div>
+
+        <h3>Включить мультисип</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body">Зайдите в <span class="btn-pill">🏢 Поставщики</span> → выберите поставщика</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажмите кнопку <span class="btn-pill">🔀 Сделать мультисип</span></div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Поставщик помечается 🔀. Теперь при выдаче SIP работник добавляется в список пользователей, SIP остаётся «свободным»</div></div>
+        </div>
+
+        <h3>Просмотр и управление пользователями</h3>
+        <p>В карточке поставщика-мультисипа вверху показан SIP, ниже — каждый работник отдельной кнопкой. Нажав на работника — видите его данные и кнопку <strong>удалить из мультисипа</strong>.</p>
+
+        <div class="info-box gold">
+          <div class="info-box-title">⚡ Особенности</div>
+          Мультисип-поставщик всегда доступен при нажатии «Получить SIP» — не исчезает когда кто-то уже использует. Работнику при выборе поставщика-мультисипа бот сразу предлагает описать проблему без выбора номера из списка.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 5. ПРОБЛЕМЫ ═══ -->
+    <div class="section" id="s5">
+      <div class="section-header">
+        <div class="section-icon">🚨</div>
+        <div>
+          <span class="section-num">Раздел 05</span>
+          <h2>Работа с проблемами</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <h3>Как работник создаёт заявку</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажимает <span class="btn-pill">📢 Сообщить о проблеме</span></div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Выбирает <strong>поставщика</strong> из списка</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Выбирает <strong>свой SIP</strong> из занятых (пагинация по 8 штук) или вводит номер вручную в любой момент</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Описывает проблему — текст + фото одним сообщением</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">После отправки — переписка открыта до закрытия тикета</div></div>
+        </div>
+
+        <div class="info-box blue">
+          <div class="info-box-title">📌 Умный выбор SIP</div>
+          Работнику показываются только <strong>занятые</strong> SIP (закреплённые за кем-то). Свободные зелёные не показываются — это бессмысленно.
+        </div>
+
+        <h3>Что видит администратор</h3>
+        <p>При новой проблеме вам приходит карточка с именем, @юзернеймом, позывным, SIP и описанием. Кнопки под карточкой:</p>
+        <table class="tbl">
+          <tr><th>Кнопка</th><th>Действие</th></tr>
+          <tr><td><span class="btn-pill">💬 Ответить</span></td><td>Написать работнику ответ (текст или фото). Можно несколько раз.</td></tr>
+          <tr><td><span class="btn-pill">✅ Закрыть проблему</span></td><td>Закрыть тикет. Работнику придёт уведомление.</td></tr>
+          <tr><td><span class="btn-pill">📤 Переслать поставщику</span></td><td>Отправить заявку в группу поставщика (в ручных режимах АвтоФикса).</td></tr>
+        </table>
+
+        <h3>Архив проблем <span class="new-badge">NEW</span></h3>
+        <p>Закрытые проблемы хранятся в архиве. Доступ: <span class="btn-pill">📊 Статистика</span> → <span class="btn-pill">📦 Архив проблем</span>. Фильтры: сегодня, вчера, эта неделя, прошлая, месяц, все.</p>
+
+        <div class="info-box green">
+          <div class="info-box-title">✅ После закрытия</div>
+          Если остались другие открытые проблемы — бот покажет кнопку «К открытым проблемам» вместо возврата на главный экран.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 6. АВТОФИКС ═══ -->
+    <div class="section" id="s6">
+      <div class="section-header">
+        <div class="section-icon">🔧</div>
+        <div>
+          <span class="section-num">Раздел 06</span>
+          <h2>АвтоФикс и кнопка «Чиним»</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>АвтоФикс — система пересылки заявок напрямую поставщику. Настройка: <span class="btn-pill">🔧 Решение проблем</span>.</p>
+
+        <h3>Режимы АвтоФикса</h3>
+        <table class="tbl">
+          <tr><th>Режим</th><th>Описание</th></tr>
+          <tr><td><span class="badge badge-green">Авто: этот бот</span></td><td>При каждой новой заявке бот автоматически пишет в группу поставщика. Добавьте бота в группы.</td></tr>
+          <tr><td><span class="badge badge-blue">Авто: спец. бот</span></td><td>То же, но через второй бот (токен SECOND_BOT_TOKEN в data.py).</td></tr>
+          <tr><td><span class="badge badge-yellow">Ручной: этот бот</span></td><td>Под каждой заявкой кнопка «Переслать» — вы подтверждаете вручную.</td></tr>
+          <tr><td><span class="badge badge-yellow">Ручной: спец. бот</span></td><td>Кнопка «Переслать», отправляет спец. бот.</td></tr>
+          <tr><td><span class="badge badge-red">Отключено</span></td><td>Никаких пересылок, кнопка скрыта.</td></tr>
+        </table>
+
+        <h3>Привязка группы поставщика</h3>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body">Зайдите в <span class="btn-pill">🏢 Поставщики</span> → выберите провайдера</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажмите <span class="btn-pill">🔗 Задать группу для АвтоФикса</span></div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Введите <code>chat_id</code> группы или <code>@username</code> публичной группы, или <code>user_id</code> конкретного человека</div></div>
+        </div>
+
+        <div class="info-box gold">
+          <div class="info-box-title">⚠️ Личка человека</div>
+          Если указываете user_id конкретного человека — он должен предварительно написать <code>/start</code> этому боту. Для спец. бота — написать /start именно спец. боту.
+        </div>
+
+        <h3>🔧 Кнопка «Чиним» <span class="new-badge">NEW</span></h3>
+        <p>При пересылке заявки поставщику под сообщением появляется кнопка <span class="btn-pill">🔧 Чиним!</span>. Её может нажать любой участник группы поставщика.</p>
+        <p>После нажатия: работнику приходит уведомление <em>«Поставщик увидел вашу проблему и уже занимается!»</em> с временем реакции (минуты и секунды). Кнопка исчезает — повторное нажатие невозможно.</p>
+        <p>Включить/выключить: <span class="btn-pill">🔧 Решение проблем</span> → кнопка «Кнопка «Чиним»».</p>
+      </div>
+    </div>
+
+    <!-- ═══ 7. ПОЗЫВНЫЕ ═══ -->
+    <div class="section" id="s7">
+      <div class="section-header">
+        <div class="section-icon">🪖</div>
+        <div>
+          <span class="section-num">Раздел 07</span>
+          <h2>Позывные работников</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Позывной — короткий внутренний псевдоним (например: «Сокол», «Шторм»). Отображается во всех карточках проблем и статистике рядом с именем.</p>
+        <p>Доступ: <span class="btn-pill">▶️ Другое →</span> → <span class="btn-pill">🪖 Позывные</span>.</p>
+
+        <table class="tbl">
+          <tr><th>Действие</th><th>Как</th></tr>
+          <tr><td>Задать позывной</td><td>Введите @юзернейм работника → введите позывной</td></tr>
+          <tr><td>Изменить позывной</td><td>Введите @юзернейм → бот покажет текущий → введите новый</td></tr>
+        </table>
+
+        <div class="info-box blue">
+          <div class="info-box-title">💡 Требование</div>
+          Работник должен хотя бы раз написать боту — иначе его @юзернейм не будет в системе и задать позывной не получится.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 8. СТАТИСТИКА ═══ -->
+    <div class="section" id="s8">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div>
+          <span class="section-num">Раздел 08</span>
+          <h2>Статистика</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Доступ: <span class="btn-pill">▶️ Другое →</span> → <span class="btn-pill">📊 Статистика</span>.</p>
+
+        <h3>Статистика Холодки</h3>
+        <p>Список всех работников по 10 штук на странице (листать стрелками). Нажмите на работника — откроется карточка:</p>
+        <ul style="list-style:none; padding:0; margin:12px 0;">
+          <li style="padding:4px 0; color:#c9d1d9;">→ Имя, @юзернейм, позывной</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ Количество проблем и сообщений</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ SIP-аккаунты через которые работал</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ Последние 10 сообщений в боте</li>
+        </ul>
+
+        <h3>Статистика АйТи</h3>
+        <p>Глобальная картина: всего SIP / активных сейчас, поставщики и их история, количество проблем и пользователей, оценки качества связи (среднее + распределение по баллам).</p>
+
+        <h3>📅 Ежедневные и еженедельные отчёты <span class="new-badge">NEW</span></h3>
+        <p>Бот автоматически присылает вам:</p>
+        <table class="tbl">
+          <tr><th>Отчёт</th><th>Когда</th><th>Что включает</th></tr>
+          <tr><td>Ежедневный</td><td>Каждый день в 21:05 по Киеву</td><td>Открытые/закрытые проблемы, пользователи, средняя оценка</td></tr>
+          <tr><td>Еженедельный</td><td>Каждую пятницу в 21:05</td><td>Проблемы за неделю, топ работников и поставщиков, оценки</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ 9. ОЦЕНКИ ═══ -->
+    <div class="section" id="s9">
+      <div class="section-header">
+        <div class="section-icon">⭐</div>
+        <div>
+          <span class="section-num">Раздел 09</span>
+          <h2>Оценки качества связи</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Бот автоматически рассылает работникам опрос о качестве телефонии каждые <strong>2 часа</strong> в рабочее время (с 8:30 до 20:00 по Киеву). Бот запоминает когда была последняя рассылка и не дублирует при перезапуске.</p>
+
+        <table class="tbl">
+          <tr><th>Оценка</th><th>Значение</th></tr>
+          <tr><td>⭐ 1</td><td>😡 Очень плохая</td></tr>
+          <tr><td>⭐ 2</td><td>😞 Плохая</td></tr>
+          <tr><td>⭐ 3</td><td>😐 Нормальная</td></tr>
+          <tr><td>⭐ 4</td><td>😊 Хорошая</td></tr>
+          <tr><td>⭐ 5</td><td>🤩 Очень хорошая</td></tr>
+        </table>
+
+        <p>После оценки вам сразу приходит уведомление с именем работника, позывным и последним SIP. Результаты видны в Статистике АйТи и Google Sheets.</p>
+      </div>
+    </div>
+
+    <!-- ═══ 10. ВЗАИМОДЕЙСТВИЕ ═══ -->
+    <div class="section" id="s10">
+      <div class="section-header">
+        <div class="section-icon">📣</div>
+        <div>
+          <span class="section-num">Раздел 10</span>
+          <h2>Взаимодействие с командой</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Доступ: <span class="btn-pill">▶️ Другое →</span> → <span class="btn-pill">📣 Взаимодействие с командой</span>.</p>
+
+        <h3>Рассылка</h3>
+        <p>Нажмите <span class="btn-pill">📣 Рассылка</span> → введите текст → выберите добавить фото или разослать без него. Сообщение уходит всем зарегистрированным пользователям.</p>
+
+        <h3>Кастомные кнопки</h3>
+        <p>Создайте кнопки которые видят работники в главном меню. При создании задаёте:</p>
+        <ul style="list-style:none; padding:0; margin:8px 0 16px;">
+          <li style="padding:4px 0; color:#c9d1d9;">→ <strong>Название</strong> — текст на кнопке</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ <strong>Содержание</strong> — текст который увидит работник</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ <strong>Видимость</strong> — всем или конкретным людям (@username или user_id)</li>
+          <li style="padding:4px 0; color:#c9d1d9;">→ <strong>Фото</strong> — по желанию, можно несколько</li>
+        </ul>
+
+        <div class="info-box green">
+          <div class="info-box-title">✅ Индивидуальные кнопки</div>
+          Можно создать кнопку видимую только конкретному работнику — например, личный скрипт или инструкция. Остальные её не увидят.
+        </div>
+
+        <h3>Опросы <span class="new-badge">NEW</span></h3>
+        <p>Создайте опрос прямо в боте и разошлите всей команде. Поддерживает анонимный и именной режимы. Результаты — в реальном времени с процентами.</p>
+        <div class="steps">
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажмите <span class="btn-pill">📊 Опросы</span> → <span class="btn-pill">➕ Создать опрос</span></div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Введите вопрос</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Добавьте варианты ответов по одному (минимум 2)</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Выберите тип: 🕵️ Анонимный или 👤 Именной</div></div>
+          <div class="step"><div class="step-num"></div><div class="step-body">Нажмите «Разослать всем» — опрос уходит всем пользователям</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 11. GOOGLE SHEETS ═══ -->
+    <div class="section" id="s11">
+      <div class="section-header">
+        <div class="section-icon">🗄</div>
+        <div>
+          <span class="section-num">Раздел 11</span>
+          <h2>Google Sheets — интеграция <span class="new-badge">NEW</span></h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Все данные бота автоматически синхронизируются с Google Таблицей в реальном времени.</p>
+
+        <h3>Листы в таблице</h3>
+        <table class="tbl">
+          <tr><th>Лист</th><th>Приоритет</th><th>Содержимое</th></tr>
+          <tr><td>SIP аккаунты</td><td><span class="badge badge-red">P0 — Всегда</span></td><td>Актуальный список всех SIP: статус, поставщик, пользователь</td></tr>
+          <tr><td>📋 Проблемы</td><td><span class="badge badge-yellow">P1</span></td><td>Лог всех созданных и закрытых заявок</td></tr>
+          <tr><td>📤 Выдача SIP</td><td><span class="badge badge-yellow">P1</span></td><td>История выдачи и освобождения SIP</td></tr>
+          <tr><td>📊 Дашборд</td><td><span class="badge badge-yellow">P1</span></td><td>Сводная статистика с цветовой индикацией</td></tr>
+          <tr><td>👥 Работники</td><td><span class="badge badge-blue">P2</span></td><td>Все пользователи: активность, позывные, SIP</td></tr>
+          <tr><td>🏢 Поставщики</td><td><span class="badge badge-blue">P2</span></td><td>Статистика по провайдерам с индексом нагрузки</td></tr>
+          <tr><td>📅 По дням</td><td><span class="badge badge-blue">P2</span></td><td>Ежедневная статистика (записывается в 00:00)</td></tr>
+          <tr><td>⭐ Оценки связи</td><td><span class="badge badge-blue">P2</span></td><td>Все оценки качества от работников</td></tr>
+          <tr><td>💬 Чат поставщиков</td><td><span class="badge badge-green">P3 — Последний</span></td><td>Сообщения из групп поставщиков + нажатия «Чиним»</td></tr>
+        </table>
+
+        <div class="info-box blue">
+          <div class="info-box-title">📌 Система приоритетов</div>
+          При нехватке квоты API (60 запросов/мин) бот обновляет листы по приоритету. SIP-лист обновляется всегда. Переписка с поставщиками — только если доступно более 50% квоты.
+        </div>
+
+        <h3>Ручная синхронизация</h3>
+        <p>Нажмите <span class="btn-pill">🗄 Таблицы</span> → <span class="btn-pill">🔄 Синхронизировать</span> — все листы обновятся разом из текущих данных бота.</p>
+
+        <h3>Excel выгрузка</h3>
+        <p>Нажмите <span class="btn-pill">🗄 Таблицы</span> → <span class="btn-pill">📥 Выгрузить SIP в Excel</span> — бот пришлёт файл <code>.xlsx</code> с двумя листами: свободные SIP (зелёные) и занятые (красные).</p>
+      </div>
+    </div>
+
+    <!-- ═══ 12. БЕЗОПАСНОСТЬ ═══ -->
+    <div class="section" id="s12">
+      <div class="section-header">
+        <div class="section-icon">🔒</div>
+        <div>
+          <span class="section-num">Раздел 12</span>
+          <h2>Безопасность</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <p>Доступ: <span class="btn-pill">▶️ Другое →</span> → <span class="btn-pill">🔒 Безопасность</span>.</p>
+
+        <h3>Смена команды входа</h3>
+        <p>Нажмите <span class="btn-pill">⚙️ Сменить команду входа</span>. Бот покажет текущую команду и предложит ввести новую (без слэша). Смените немедленно если есть подозрения что команда стала известна посторонним.</p>
+
+        <h3>Сброс сессий</h3>
+        <p>Нажмите <span class="btn-pill">🔄 Сброс сессий</span>. Все пользователи вошедшие через скрытую команду (не через ADMIN_IDS) потеряют доступ к панели — им придёт уведомление «SIP бот перезагружен» и откроется юзер-меню. Ваши сессии (из ADMIN_IDS) не сбрасываются.</p>
+
+        <div class="info-box red">
+          <div class="info-box-title">⚠️ Важно</div>
+          Если вы подозреваете что кто-то посторонний получил доступ к панели — немедленно смените команду входа и выполните сброс сессий.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 13. ШПАРГАЛКА ═══ -->
+    <div class="section" id="s13">
+      <div class="section-header">
+        <div class="section-icon">⚡</div>
+        <div>
+          <span class="section-num">Раздел 13</span>
+          <h2>Быстрая шпаргалка</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <table class="tbl">
+          <tr><th>Задача</th><th>Действие</th></tr>
+          <tr><td>Войти в панель</td><td><code>/mars</code> (или своя команда)</td></tr>
+          <tr><td>Выйти из панели</td><td><code>/22</code></td></tr>
+          <tr><td>Выдать SIP работнику</td><td>📲 Получить SIP → поставщик → имя</td></tr>
+          <tr><td>Освободить SIP</td><td>🔓 Освободить SIP → поставщик → SIP</td></tr>
+          <tr><td>Добавить много SIP</td><td>📦 Массовое добавление → поставщик → вставить текст</td></tr>
+          <tr><td>Включить мультисип</td><td>🏢 Поставщики → провайдер → 🔀 Сделать мультисип</td></tr>
+          <tr><td>Привязать группу поставщика</td><td>🏢 Поставщики → провайдер → 🔗 Задать группу</td></tr>
+          <tr><td>Настроить АвтоФикс</td><td>Другое → 🔧 Решение проблем → выбрать режим</td></tr>
+          <tr><td>Создать опрос</td><td>Другое → 📣 Взаимодействие → 📊 Опросы</td></tr>
+          <tr><td>Посмотреть архив</td><td>Другое → 📊 Статистика → 📦 Архив проблем</td></tr>
+          <tr><td>Задать позывной</td><td>Другое → 🪖 Позывные → Задать позывной → @юзернейм</td></tr>
+          <tr><td>Синхронизировать таблицу</td><td>Другое → 🗄 Таблицы → 🔄 Синхронизировать</td></tr>
+          <tr><td>Сбросить сессии</td><td>Другое → 🔒 Безопасность → Сброс сессий</td></tr>
+          <tr><td>Сменить команду входа</td><td>Другое → 🔒 Безопасность → Сменить команду</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<!-- ══ FOOTER ══════════════════════════════════════ -->
+<div class="footer">
+  <p>SIP-Бот v7.0 &nbsp;•&nbsp; Для внутреннего использования</p>
+  <p style="margin-top:8px;">
+    Разработка и поддержка: <a href="https://t.me/bruno_santia">@bruno_santia</a>
+    &nbsp;•&nbsp;
+    Канал: <a href="https://t.me/santiago_IT">t.me/santiago_IT</a>
+  </p>
+</div>
+
+<script>
+// Подсветка активного пункта меню при скролле
+const sections = document.querySelectorAll('.section[id]');
+const links = document.querySelectorAll('.sidebar nav a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar nav a[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+
+// Плавный скролл
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const el = document.querySelector(a.getAttribute('href'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
